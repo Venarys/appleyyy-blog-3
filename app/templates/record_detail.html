@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}记录详情{% endblock %}
+{% block content %}
+<div class="page-head"><h1>学习记录 #{{ r.id }}</h1><span class="sub">{{ r.username }} · {{ r.created_at[:16] }}</span></div>
+
+<div class="panel">
+  <div class="cards" style="margin-bottom:18px">
+    <div class="card"><div class="label">耗时</div><div class="value">{{ r.duration_h }}<small>h</small></div></div>
+    <div class="card"><div class="label">重要程度</div><div class="value">{% if r.importance %}<span class="stars">{{ '★' * r.importance }}</span>{% else %}—{% endif %}</div></div>
+  </div>
+
+  <h2 style="font-size:16px">已完成任务</h2>
+  <p>{{ r.completed_title or '—' }}</p>
+  {% if r.ongoing_title %}<h2 style="font-size:16px;margin-top:22px">进行中任务</h2><p>{{ r.ongoing_title }}</p>{% endif %}
+
+  <h2 style="font-size:16px;margin-top:22px">完成情况</h2>
+  <p style="white-space:pre-wrap">{{ r.detail }}</p>
+  {% if r.insights %}<h2 style="font-size:16px;margin-top:22px">问题与心得</h2><p style="white-space:pre-wrap">{{ r.insights }}</p>{% endif %}
+  {% if r.mood %}<h2 style="font-size:16px;margin-top:22px">故事 / 心情</h2><p style="white-space:pre-wrap">{{ r.mood }}</p>{% endif %}
+</div>
+
+{% if r.user_id == user.id %}
+<div class="toolbar" style="margin-top:18px">
+  <a class="btn small" href="/app/records/{{ r.id }}/edit">编辑这条记录</a>
+  <form method="post" action="/app/records/{{ r.id }}/delete" class="inline-form js-confirm" data-name="这条记录">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button type="submit" class="btn danger small">删除</button>
+  </form>
+</div>
+{% endif %}
+<p style="margin-top:18px"><a href="/app/records">← 返回记录列表</a></p>
+{% endblock %}

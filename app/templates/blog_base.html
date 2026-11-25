@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_title }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/img/myicon32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/img/myicon16.png">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon-next.png">
+<link rel="mask-icon" href="/static/img/mylogo.svg" color="#222">
+<script src="/static/theme.js"></script>
+{% block head_extra %}{% endblock %}
+</head>
+<body>
+<div class="headband"></div>
+<div class="blog-shell">
+  <aside class="blog-sidebar">
+    <div class="site-card">
+      <img class="avatar" src="/static/img/avatar.jpg" alt="avatar">
+      <div class="site-name">{{ site_title }}</div>
+      <div class="site-desc">笑而不答，自顾东奔。</div>
+      <div class="site-state">
+        <a href="/archive/"><span class="num">{{ stats.posts }}</span>文章</a>
+        <a href="/tags/"><span class="num">{{ stats.tags }}</span>标签</a>
+      </div>
+    </div>
+    <nav class="site-nav">
+      <a href="/" class="{{ 'active' if active == 'home' else '' }}">首页</a>
+      <a href="/archive/" class="{{ 'active' if active == 'archive' else '' }}">归档</a>
+      <a href="/tags/" class="{{ 'active' if active == 'tags' else '' }}">标签</a>
+      <a href="/search.html" class="{{ 'active' if active == 'search' else '' }}">搜索</a>
+      <a href="/about/" class="{{ 'active' if active == 'about' else '' }}">关于</a>
+      <a href="/app/login" class="login-btn">私有平台</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>
+        <span class="theme-icon">☀</span> <span class="theme-label">浅色</span>
+      </button>
+    </nav>
+  </aside>
+  <main class="blog-main">
+    <div class="post-block">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+</body>
+</html>

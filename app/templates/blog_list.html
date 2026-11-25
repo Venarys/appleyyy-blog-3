@@ -1,0 +1,24 @@
+{% extends "blog_base.html" %}
+{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 style="font-size:20px;margin:0 0 18px">{{ title }}</h1>
+
+{% if tag_list is defined and tag_list %}
+  <div class="tag-cloud">
+    {% for name, items, slug in tag_list %}
+      <a href="/tags/{{ slug }}/">{{ name }} <span class="muted small">×{{ items|length }}</span></a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if grouped %}
+  {% for month, items in grouped %}
+    <div class="month-title">{{ month }}</div>
+    {% for p in items %}{% include "blog_list_item.html" %}{% endfor %}
+  {% endfor %}
+{% elif posts %}
+  {% for p in posts %}{% include "blog_list_item.html" %}{% endfor %}
+{% else %}
+  <p class="empty">这里还没有内容。</p>
+{% endif %}
+{% endblock %}

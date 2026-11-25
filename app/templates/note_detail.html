@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ n.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ n.title }}</h1>
+  <span class="sub">{{ n.author }} · {{ n.updated_at[:16] }}</span></div>
+
+<div class="panel article-body">{{ html|safe }}</div>
+
+{% if n.user_id == user.id %}
+<div class="toolbar" style="margin-top:18px">
+  <a class="btn small" href="/app/notes/{{ n.id }}/edit">编辑</a>
+  <form method="post" action="/app/notes/{{ n.id }}/delete" class="inline-form js-confirm" data-name="这篇笔记">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button type="submit" class="btn danger small">删除</button>
+  </form>
+</div>
+{% endif %}
+<p style="margin-top:18px"><a href="/app/notes">← 返回随手记</a></p>
+{% endblock %}

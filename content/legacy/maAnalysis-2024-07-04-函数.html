@@ -1,0 +1,60 @@
+<h1 id="函数"><a href="#函数" class="headerlink" title="函数"></a>函数</h1><p>函数的概念很多书里（如同济版高数以及高中教科书等）都是先讲到“<strong>映射</strong>”，然后用“<strong>对映</strong>”的概念去描述映射， 可是这里有一个问题，即引入了“对映”这一从未定义过的复杂概念。所以更合理的方式，是用集合论去定义函数。<br><br>我们先按书的顺序，用映射来描述一下。</p>
+<h2 id="映射"><a href="#映射" class="headerlink" title="映射"></a>映射</h2><p>设有二集合$X$,$Y$，按照某种规律$f$，对于$x\in X$，$\exists !y\in Y$ 与$x$对应，就称有定义在$X$上而在$Y$取值的<strong>映射</strong>。记为：</p>
+\[f:X \rightarrow Y,or ,X\stackrel{f}{\longrightarrow} Y\]<p>（!在这表示唯一，<strong>唯一性</strong>是映射的重要特性）<br><br>其中$X$称映射的<strong>出发域</strong>，$y$称为映射的<strong>到达域</strong>。需要注意的是出发域不完全等于定义域，到达域也不完全等于值域<br></p>
+<p>根据集合$X$，$Y$的性质的不同，映射有不同的名字：函数、变换、射、算子、泛函等。<br><br>其中，函数表示数集到数集的映射，算子表示函数到函数的映射，泛函表示函数到数的映射。</p>
+<h2 id="满射，单射，双射"><a href="#满射，单射，双射" class="headerlink" title="满射，单射，双射"></a>满射，单射，双射</h2><h3 id="映射的定义域、值域"><a href="#映射的定义域、值域" class="headerlink" title="映射的定义域、值域"></a>映射的定义域、值域</h3><p>在出发域中取一集合$D$，$\forall x\in D$，都$\exists !y\in Y$ 与$x$对应，则称$D$为映射的<strong>定义域</strong>(Domain)，映射在$D$的一切元素上取得的函数值$f(x)$构成的集合$R$，称其为映射的<strong>值域</strong>(Range)，即</p>
+\[f(X):=R=\{y\in Y|\exists x((x\in X)\wedge(y=f(x)))\}\]<p>特别的，当映射的定义域等于出发域且值域等于到达域时，称之为“<strong>满射</strong>”</p>
+<h3 id="像、原像与层"><a href="#像、原像与层" class="headerlink" title="像、原像与层"></a>像、原像与层</h3><p>当把函数$f:X\rightarrow Y$叫做映射时，它在<em>元素</em>$x\in D$上取的值$f(x)\in R$,通常称为元素$x$的<strong>像</strong><br><br>对于<em>集合</em>$A\subset D$，$A$中各点$x$的像所组成的集叫做A在映射$f:X\rightarrow Y$上的像</p>
+<p>对于集$B\subset Y$，则把$X$中其像属于$B$的那些元素的集：</p>
+\[f^{-1}(B) := \{x\in X|f(x)\in B\}\]<p>称为$B$的<strong>原像</strong>或全原像。</p>
+<h3 id="单射"><a href="#单射" class="headerlink" title="单射"></a>单射</h3><p>如果对$X$中的任何元素$x_1,x_2$，有</p>
+\[(f(x_1) = f(x_2)) \Rightarrow (x_1 = x_2)\]<p>即不同的元素有不同的像，就说$f$是<strong>单射</strong>（或嵌入、内射）</p>
+<h3 id="双射"><a href="#双射" class="headerlink" title="双射"></a>双射</h3><p>如果f既是单射，又是满射，就称f是双射（或一一映射、双方单值映射）</p>
+<h3 id="逆映射"><a href="#逆映射" class="headerlink" title="逆映射"></a>逆映射</h3><p>若映射$f$是双射，即集$X$与集$Y$间双方单值对应，那么自然有映射</p>
+\[f^{-1}:Y\rightarrow X\]<p>这个映射叫做原映射f的<strong>逆映射</strong></p>
+<p>虽然符号表示与原像类似，但<br><strong>只有双射有逆映射，而原像任何映射都有</strong></p>
+<h3 id="复合映射"><a href="#复合映射" class="headerlink" title="复合映射"></a>复合映射</h3><blockquote>
+<p>映射的复合运算，一方面是产生新映射的丰富源泉，另一方面又是将复杂映射分解为简单映射的一种方法</p>
+</blockquote>
+<p>若有二映射$f:X\rightarrow Y$与$g:Y\rightarrow Z$，且$f$定义在$g$的值域上，则可用公式</p>
+\[(g\circ f)(x):=g(f(x))\]<p>确定$X$上的新映射</p>
+\[g\circ f:X\rightarrow Z\]<p>所建立的映射叫做映射$f$与映射$g$（从右至左）的<strong>复合映射</strong></p>
+<p>可以发现，映射的复合可满足结合律：</p>
+\[(h\circ(g\circ f))(x)=h(g(f(x)))=(h\circ g)(f(x))=((h\circ g)\circ f)(x)\]<p>但一般不满足交换律：</p>
+\[g\circ f \neq f\circ g\]<h3 id="恒等映射与互逆映射"><a href="#恒等映射与互逆映射" class="headerlink" title="恒等映射与互逆映射"></a>恒等映射与互逆映射</h3><p>如果映射$f:X\rightarrow X$把$X$的每个元映成自身，那么就把$f$记作$e_x$，称为集$X$的<strong>恒等映射</strong></p>
+<h4 id="引理"><a href="#引理" class="headerlink" title="引理"></a>引理</h4>\[(g\circ f = e_x) \Rightarrow (g是满射)\wedge(f是单射)\]<p>$\blacktriangleleft$<br>若映射$f$不是单射，则$\exists x_1,x_2\in X,(f(x_1)=f(x_2))\Rightarrow x_1\neq x_2$ 即同一像的原像不唯一，那将原像映射回去时，必有$x_1$映射不到或$x_2$映射不到，与恒等映射的定义冲突，故$f$为单射.<br><br>若$f$的值域是$Y$，其又是单射，故$g:Y\rightarrow X$，为满射。<br>$\blacktriangleright$</p>
+<h4 id="定理"><a href="#定理" class="headerlink" title="定理"></a>定理</h4>\[(f:X\rightarrow Y,g:Y\rightarrow X是互逆的双射)\Leftrightarrow (g\circ f = e_x)\wedge(f\circ g = e_x)\]<p>$\blacktriangleleft$<br>由引理可知，$f,g$都是双射，复合之后得到$e_x$又保证了互逆性。<br>$\blacktriangleright$</p>
+<h2 id="关系"><a href="#关系" class="headerlink" title="关系"></a>关系</h2><p>前面说了，映射（函数）的概念可以用集合论来描述。为此，我们要先引入“关系”这一概念：</p>
+<h3 id="关系的概念"><a href="#关系的概念" class="headerlink" title="关系的概念"></a>关系的概念</h3><p>由一些序对$(x,y)$组成的任一集，叫做一个<strong>关系</strong>$\mathcal{R}$<br><br>构成$\mathcal{R}$的所有序对的第一个元素组成的集$X$叫做关系$\mathcal{R}$的<em>定义域</em>，第二个组成的集叫做关系$$的<em>值域</em><br>类似映射，它也有出发域和到达域的定义。</p>
+<p>“关系”其实是一个集合，有点好玩吧。</p>
+<p>实际上，可以把关系理解为$X$与$Y$的笛卡尔积的子集。</p>
+<p>常常把$(x,y) \in \mathcal{R}$写成$x\mathcal{R}y$，并说$x$与$y$用关系$\mathcal{R}$联系着 </p>
+<p>如果$\mathcal{R} \subset X^2$，就说关系$\mathcal{R}$在$X$上给定。</p>
+<p>有点抽象吧，下面我来举几个例子</p>
+<h3 id="实例"><a href="#实例" class="headerlink" title="实例"></a>实例</h3><h4 id="对角线"><a href="#对角线" class="headerlink" title="对角线"></a>对角线</h4><p>一般的，给定在$X$上的关系$\mathcal{R}$，对角线定义为</p>
+\[\Delta = \{(a,b)\in X^2|a=b\}\]<p>$a\Delta b$ 表示 $(a,b)\in \Delta$，即 $a=b$</p>
+<h4 id="平行"><a href="#平行" class="headerlink" title="平行"></a>平行</h4><p>若关系$\mathcal{R}$为平行，$X$为平面上直线构成的集，显然$\mathcal{R}$是$X^2$的子集：</p>
+\[\mathcal{R} = \{((a,b)\in X^2 | a平行b )\}\]<p>且其具有以下性质：</p>
+\[\begin{align}
+    &amp;a\mathcal{R}a      &amp;（反身性）\\
+    &amp;(a\mathcal{R} b) \Rightarrow (b\mathcal{R}a ) &amp;（对称性）\\
+    &amp;(a\mathcal{R} b)\wedge(b\mathcal{R} c)\Rightarrow (a\mathcal{R} c) &amp;（传递性）
+\end{align}\]<p>这样子，关系这个概念就比较好理解了吧。另外的，若一个关系具有以上三个性质（反身，对称，传递），就称其为<strong>等价关系</strong>，可以用符号$\sim$表示。可以发现我们上面所说的对角线也是一种等价关系。</p>
+<h4 id="包含于"><a href="#包含于" class="headerlink" title="包含于"></a>包含于</h4><p>设$M$是一个集合，对于$M$的两个子集$a$与$b$,它们之间只有三种可能关系<br></p>
+<ul>
+<li>$a\subset b$</li>
+<li>$b\subset a$</li>
+<li>$a\not\subset b \wedge b \not\subset a$</li>
+</ul>
+<p>设$X=P(M)$是$M$的一切子集的全体。$\subset$可以看作定义在$X$上的一个关系。且此关系在以下性质：</p>
+\[\begin{align}
+    &amp;a\mathcal{R}a      &amp;（反身性）\\
+    &amp;(a\mathcal{R} b) \Rightarrow (b\mathcal{R}a ) &amp;（对称性）\\
+    &amp;(a\mathcal{R} b)\wedge(b\mathcal{R} a)\Rightarrow (a = b) &amp;（反对称性）
+\end{align}\]<p>这最后一个性质与平行不一样，称为反对称性，满足以上三个性质的关系被称为<strong>偏序关系</strong><br><br>偏序关系若另外满足性质：</p>
+\[\forall a\forall b((a\mathcal{R}b)\vee(b\mathcal{R}a))\]<p>即任二元素都可比较，则称其为<strong>序关系</strong>，定义了序关系的集合称为<strong>线性序集</strong>。</p>
+<p>常见的序关系有$\leq,\geq$等，实际上这也是“序”名称的由来。</p>
+<h2 id="重新严谨定义函数（映射）"><a href="#重新严谨定义函数（映射）" class="headerlink" title="重新严谨定义函数（映射）"></a>重新严谨定义函数（映射）</h2><p>前面说过，函数的重要特性是什么？唯一性。所以我们可以如此定义函数，若满足：</p>
+\[(x\mathcal{R} y_1)\wedge(x\mathcal{R} y_2)\Rightarrow (y_1=y_2)\]<p>就称$\mathcal{R}$为<strong>函数关系</strong> </p>
+<p>是的，函数也是一个关系，$y = f(x)$的意思其实是$(x,y)\in \mathcal{R}$。如此，我们就把函数定义在集合论上了。</p>
+<h2 id="尾声"><a href="#尾声" class="headerlink" title="尾声"></a>尾声</h2><p>函数的本质是研究变化，在我们的世界中，变化是普遍和美丽的。艾米诺特在1918年的一篇文章<em>Invariante Variationsprobleme</em>(不变变分问题)，被认为是理论物理的基石。我们应该学会用变化发展的眼光去发现科学。</p>

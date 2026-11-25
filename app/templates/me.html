@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}个人信息{% endblock %}
+{% block content %}
+<div class="page-head"><h1>个人信息</h1><span class="sub">昵称与个人介绍可以在这里修改</span></div>
+
+{% if notice %}<div class="alert ok">{{ notice }}</div>{% endif %}
+
+<div class="panel">
+  <form method="post" action="/app/me" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="field"><span>登录名</span><input type="text" value="{{ user.username }}" disabled></label>
+    <label class="field"><span>昵称</span>
+      <input type="text" name="display_name" maxlength="50" value="{{ user.display_name or '' }}" placeholder="{{ user.username }}">
+    </label>
+    <label class="field full"><span>个人介绍</span>
+      <textarea name="bio" maxlength="2000" placeholder="还没有填写个人介绍。">{{ user.bio or '' }}</textarea>
+    </label>
+    <label class="field full"><span>加入时间</span><input type="text" value="{{ user.created_at[:10] }}" disabled></label>
+    <div class="full"><button type="submit">保存修改</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>数据导出</h2>
+  <p class="small muted">导出自己的学习记录，便于备份或本地分析。</p>
+  <a class="btn ghost small" href="/app/export?format=csv">CSV</a>
+  <a class="btn ghost small" href="/app/export?format=json">JSON</a>
+  <a class="btn ghost small" href="/app/export?format=csv&user=all">全部人 CSV</a>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "blog_base.html" %}
+{% block title %}{{ post.title }} · {{ site_title }}{% endblock %}
+{% block head_extra %}
+{% if post.has_math %}
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    svg: { fontCache: 'local' },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="/static/vendor/mathjax-tex-svg.js"></script>
+{% endif %}
+<script defer src="/static/code-copy.js"></script>
+{% endblock %}
+{% block content %}
+<article class="article">
+  <h1>{{ post.title }}</h1>
+  {% if not post.is_page %}
+  <div class="meta">
+    <time>{{ post.date }}{% if post.time %} {{ post.time }}{% endif %}</time>
+    {% if post.category %}<span class="category-badge">{{ post.category }}</span>{% endif %}
+    {% for t in post.tags %}<a class="tag" href="/tags/{{ t.slug }}/">{{ t.name }}</a>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if post.note %}
+  <div class="alert info">{{ post.note }}</div>
+  {% endif %}
+
+  <div class="article-body">{{ post.html|safe }}</div>
+</article>
+<p style="margin-top:24px"><a href="/">← 返回首页</a></p>
+{% endblock %}

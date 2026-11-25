@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}任务甘特图{% endblock %}
+{% block content %}
+<div class="page-head"><h1>任务 / 甘特图</h1><span class="sub">按天展示，横向滚动可长期查看；任务可被学习记录引用</span></div>
+
+<div class="panel">
+  <h2>任务时间轴</h2>
+  <div class="chart tall" id="gantt" data-chart="gantt" data-payload='{{ gantt_payload|tojson }}'></div>
+  {% if not gantt_payload.tasks %}<p class="empty">还没有带计划日期的任务，在下面添加一条试试。</p>{% endif %}
+</div>
+
+<div class="panel">
+  <h2>添加任务</h2>
+  <form method="post" action="/app/tasks" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label class="field"><span>任务名称<span class="req">*</span></span>
+      <input type="text" name="title" required placeholder="例如：读完《数据库系统概念》第 3 章">
+    </label>
+    <label class="field"><span>状态</span>
+      <select name="status"><option value="todo">计划中</option><option value="doing">进行中</option><option value="done">已完成</option></select>
+    </label>
+    <label class="field"><span>计划开始</span><input type="date" name="planned_start"></label>
+    <label class="field"><span>计划结束</span><input type="date" name="planned_end"></label>
+    <div class="full"><button type="submit">添加任务</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>全部任务</h2>
+  {% if tasks %}
+  <table class="grid">
+    <thead><tr><th>任务</th><th>状态</th><th>计划开始</th><th>计划结束</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.title }}</td>
+        <td><span class="pill {{ t.status }}">{{ {'todo':'计划中','doing':'进行中','done':'已完成'}[t.status] }}</span></td>
+        <td class="small">{{ t.planned_start or '—' }}</td>
+        <td class="small">{{ t.planned_end or '—' }}</td>
+        <td style="white-space:nowrap">
+          <details>
+            <summary class="btn ghost small">编辑</summary>
+            <form method="post" action="/app/tasks/{{ t.id }}/update" class="form-grid" style="margin-top:8px;min-width:260px">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <label class="field full"><span>任务名称</span><input type="text" name="title" value="{{ t.title }}" required></label>
+              <label class="field"><span>状态</span>
+                <select name="status">
+                  <option value="todo" {{ 'selected' if t.status == 'todo' else '' }}>计划中</option>
+                  <option value="doing" {{ 'selected' if t.status == 'doing' else '' }}>进行中</option>
+                  <option value="done" {{ 'selected' if t.status == 'done' else '' }}>已完成</option>
+                </select>
+              </label>
+              <label class="field"><span>计划开始</span><input type="date" name="planned_start" value="{{ t.planned_start or '' }}"></label>
+              <label class="field"><span>计划结束</span><input type="date" name="planned_end" value="{{ t.planned_end or '' }}"></label>
+              <div class="full"><button type="submit" class="small">保存</button></div>
+            </form>
+          </details>
+          <form method="post" action="/app/tasks/{{ t.id }}/delete" class="inline-form js-confirm" data-name="{{ t.title }}" style="margin-left:6px">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button type="submit" class="btn danger small">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">还没有任务。</p>{% endif %}
+</div>
+{% endblock %}

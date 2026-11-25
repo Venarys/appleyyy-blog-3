@@ -1,0 +1,13 @@
+# Web 应用 v0.1 依赖
+# 刻意精简：无 Django/ORM 全量抽象、无 Redis、无 Pillow（验证码用纯文本算术题）、无 Node 构建链。
+# 前端 ECharts 为本地静态文件 app/static/echarts.min.js，不进依赖树。
+
+fastapi>=0.110,<0.120
+uvicorn[standard]>=0.27,<0.35
+jinja2>=3.1,<4
+SQLAlchemy>=2.0,<2.1
+python-multipart>=0.0.9
+Markdown>=3.5
+PyYAML>=6.0
+typer>=0.12,<0.16
+argon2-cffi>=23.1

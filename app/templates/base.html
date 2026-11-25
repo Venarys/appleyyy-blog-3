@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}学习平台{% endblock %} · appleyyy</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/img/myicon32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/img/myicon16.png">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon-next.png">
+<script src="/static/theme.js"></script>
+<script src="/static/echarts.min.js"></script>
+</head>
+<body>
+<div class="headband"></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><a href="/" style="color:inherit">appleyyy</a></div>
+    <nav>
+      <a href="/app/" class="{{ 'active' if active == 'dash' else '' }}">概览</a>
+      <a href="/app/records/new" class="{{ 'active' if active == 'new' else '' }}">提交记录</a>
+      <a href="/app/records" class="{{ 'active' if active == 'records' else '' }}">学习记录</a>
+      <a href="/app/notes" class="{{ 'active' if active == 'notes' else '' }}">随手记</a>
+      <a href="/app/tasks" class="{{ 'active' if active == 'tasks' else '' }}">任务甘特图</a>
+      <a href="/app/files" class="{{ 'active' if active == 'files' else '' }}">小网盘</a>
+      <a href="/app/me" class="{{ 'active' if active == 'me' else '' }}">个人信息</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>
+        <span class="theme-icon">☀</span> <span class="theme-label">浅色</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="who">{{ user.display_name or user.username }}</div>
+      <form method="post" action="/app/logout" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button type="submit">退出登录</button>
+      </form>
+      <div style="margin-top:6px"><a href="/" class="small">← 公开博客</a></div>
+    </div>
+  </aside>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

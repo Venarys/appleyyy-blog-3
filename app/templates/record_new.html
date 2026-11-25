@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}提交学习记录{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ '编辑学习记录' if editing else '提交学习记录' }}</h1><span class="sub">带 <span class="req">*</span> 为必填</span></div>
+
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+<form method="post" action="{{ action }}" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="form-grid">
+    <label class="field"><span>已完成任务<span class="req">*</span></span>
+      <select name="completed_choice" id="completed_choice" data-toggle-select="completed_custom_wrap">
+        <option value="custom" {{ 'selected' if completed_choice == 'custom' else '' }}>自定义新任务…</option>
+        {% for t in tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if completed_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" id="completed_custom_wrap"><span>新任务名称<span class="req">*</span></span>
+      <input type="text" name="completed_custom" value="{{ completed_custom }}" placeholder="例如：看完 Redis 持久化章节">
+    </label>
+
+    <label class="field"><span>正在进行中的任务</span>
+      <select name="ongoing_choice" id="ongoing_choice" data-toggle-select="ongoing_custom_wrap">
+        <option value="none" {{ 'selected' if ongoing_choice == 'none' else '' }}>不填写</option>
+        <option value="custom" {{ 'selected' if ongoing_choice == 'custom' else '' }}>自定义新任务…</option>
+        {% for t in tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if ongoing_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" id="ongoing_custom_wrap"><span>新任务名称</span>
+      <input type="text" name="ongoing_custom" value="{{ ongoing_custom }}" placeholder="例如：刷完算法专题">
+    </label>
+
+    <label class="field"><span>任务耗时（小时）<span class="req">*</span></span>
+      <input type="number" name="duration_h" step="0.1" min="0.1" max="24" value="{{ duration_h }}" required>
+      <div class="hint">0.1 h = 6 分钟。</div>
+    </label>
+    <label class="field"><span>重要程度</span>
+      <select name="importance">
+        <option value="" {{ 'selected' if not importance else '' }}>不标记</option>
+        {% for n in range(1, 6) %}<option value="{{ n }}" {{ 'selected' if importance == n|string else '' }}>{{ n }} 星{{ ' · 值得回顾' if n == 5 else '' }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <label class="field full"><span>任务完成情况<span class="req">*</span></span>
+      <textarea name="detail" required placeholder="具体完成了什么，遇到了什么问题…">{{ detail }}</textarea>
+    </label>
+    <label class="field full"><span>值得记录的问题和心得</span>
+      <textarea name="insights" placeholder="选填">{{ insights }}</textarea>
+    </label>
+    <label class="field full"><span>故事 / 心情</span>
+      <textarea name="mood" placeholder="选填">{{ mood }}</textarea>
+    </label>
+  </div>
+
+  <div class="alert ok" id="today-hint" style="margin:0 0 16px">你今天已经学习了 {{ today_h }} h，真棒！</div>
+  <button type="submit">{{ '保存修改' if editing else '提交记录' }}</button>
+  <a class="btn ghost" href="/app/records">取消</a>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch('/app/api/records/today').then(function (r) { return r.json(); }).then(function (d) {
+  document.getElementById('today-hint').textContent = '你今天已经学习了 ' + d.hours + ' h，真棒！';
+}).catch(function () {});
+</script>
+{% endblock %}

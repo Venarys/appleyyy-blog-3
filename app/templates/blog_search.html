@@ -1,0 +1,34 @@
+{% extends "blog_base.html" %}
+{% block title %}搜索 · {{ site_title }}{% endblock %}
+{% block content %}
+<h1 style="font-size:20px;margin:0 0 18px">搜索文章</h1>
+<input class="search-box" id="q" type="text" placeholder="输入标题、标签或摘要里的关键词…" autocomplete="off">
+<div id="result"></div>
+<script>
+(function () {
+  var box = document.getElementById('q'), out = document.getElementById('result');
+  var data = [];
+  fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (d) { data = d; draw(''); });
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function draw(kw) {
+    kw = (kw || '').trim().toLowerCase();
+    if (!kw) { out.innerHTML = '<p class="empty">共 ' + data.length + ' 篇文章，输入关键词开始搜索。</p>'; return; }
+    var hit = data.filter(function (p) {
+      return (p.title + ' ' + p.summary + ' ' + p.tags.join(' ')).toLowerCase().indexOf(kw) >= 0;
+    });
+    if (!hit.length) { out.innerHTML = '<p class="empty">没有匹配的文章。</p>'; return; }
+    out.innerHTML = hit.map(function (p) {
+      return '<div class="post-item"><h2><a href="' + esc(p.url) + '">' + esc(p.title) + '</a></h2>' +
+        '<div class="meta">' + esc(p.date + (p.time ? ' ' + p.time : '')) + ' ' + (p.tag_links || []).map(function (t) {
+          return '<a class="tag" href="/tags/' + encodeURIComponent(t.slug) + '/">' + esc(t.name) + '</a>';
+        }).join('') + '</div><p class="excerpt">' + esc(p.summary) + '</p></div>';
+    }).join('');
+  }
+  box.addEventListener('input', function () { draw(box.value); });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}概览{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>学习概览</h1>
+  <span class="sub">今天是 {{ summary.today }}</span>
+</div>
+
+<div class="toolbar" style="margin-bottom:6px">
+  <span class="small muted">查看成员：</span>
+  <select id="view-user" class="small" style="width:auto">
+    {% for u in users %}
+    <option value="{{ u.id }}" {{ 'selected' if u.id == view_user else '' }}>{{ u.display_name or u.username }}</option>
+    {% endfor %}
+  </select>
+  <span class="small muted" style="margin-left:10px">热力图与趋势图同步切换</span>
+</div>
+
+<div class="cards">
+  <div class="card"><div class="label">今日学习</div><div class="value">{{ summary.today_h }}<small>h</small></div></div>
+  <div class="card"><div class="label">累计学习</div><div class="value">{{ summary.total_h }}<small>h</small></div></div>
+  <div class="card"><div class="label">记录条数</div><div class="value">{{ summary.records }}<small>条</small></div></div>
+</div>
+
+<div class="panel">
+  <div class="toolbar" style="margin-bottom:6px">
+    <h2 style="margin:0;font-size:16px">学习热力图</h2>
+    <span class="grow"></span>
+    <select id="hm-year" class="small" style="width:auto">
+      {% for y in years %}
+      <option value="{{ y }}" {{ 'selected' if y == year else '' }}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="chart" id="heatmap" data-chart="heatmap" data-payload='{{ heatmap_payload|tojson }}'></div>
+</div>
+
+<div class="panel">
+  <h2>最近 30 天趋势</h2>
+  <div class="chart" id="trend" data-chart="trend" data-payload='{{ trend_payload|tojson }}'></div>
+</div>
+
+<div class="panel">
+  <h2>快速开始</h2>
+  <a class="btn" href="/app/records/new">提交一条学习记录</a>
+  <a class="btn ghost" href="/app/notes">写篇随手记</a>
+  <a class="btn ghost" href="/app/tasks">看任务甘特图</a>
+  <a class="btn ghost" href="/app/files">打开小网盘</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var u = document.getElementById('view-user'), y = document.getElementById('hm-year');
+  function reload() {
+    var p = new URLSearchParams({ user_id: u.value, year: y.value });
+    location.href = '/app/?' + p.toString();
+  }
+  u.addEventListener('change', reload);
+  y.addEventListener('change', reload);
+})();
+</script>
+{% endblock %}

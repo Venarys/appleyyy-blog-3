@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}学习记录{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>学习记录</h1>
+  <span class="sub">所有人的记录都公开可查看，但只有本人能修改</span>
+</div>
+
+<div class="panel">
+  <div class="records-filter">
+    <span class="small muted">查看：</span>
+    <select id="filter-user" style="width:auto;min-width:170px">
+      <option value="all" {{ 'selected' if filter_id == 'all' else '' }}>全部人</option>
+      {% for u in users %}
+      <option value="{{ u.id }}" {{ 'selected' if filter_id == u.id else '' }}>{{ u.display_name or u.username }}</option>
+      {% endfor %}
+    </select>
+    <a class="btn small" href="/app/records/new">＋ 提交记录</a>
+    <a class="btn ghost small" href="/app/export?format=csv">导出 CSV</a>
+    <a class="btn ghost small" href="/app/export?format=json">导出 JSON</a>
+  </div>
+
+  {% if records %}
+  <table class="grid">
+    <thead><tr><th>日期</th><th>成员</th><th>已完成任务</th><th>耗时</th><th>重要</th><th></th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td class="small">{{ r.created_at[:10] }}</td>
+        <td class="small">{{ r.username }}</td>
+        <td>{{ r.completed_title or '—' }}</td>
+        <td>{{ r.duration_h }} h</td>
+        <td>{% if r.importance %}<span class="stars">{{ '★' * r.importance }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><a href="/app/records/{{ r.id }}">详情</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">还没有记录，去<a href="/app/records/new">提交第一条</a>吧。</p>
+  {% endif %}
+
+  {% if pages > 1 %}
+  <div class="toolbar" style="margin-top:14px">
+    <span class="small muted">共 {{ total }} 条 · 第 {{ page }}/{{ pages }} 页</span>
+    <span class="grow"></span>
+    {% if page > 1 %}<a class="btn ghost small" href="/app/records?user={{ filter_id }}&page={{ page - 1 }}">← 上一页</a>{% endif %}
+    {% if page < pages %}<a class="btn ghost small" href="/app/records?user={{ filter_id }}&page={{ page + 1 }}">下一页 →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('filter-user').addEventListener('change', function () {
+  location.href = '/app/records?user=' + encodeURIComponent(this.value);
+});
+</script>
+{% endblock %}

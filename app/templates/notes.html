@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}随手记{% endblock %}
+{% block content %}
+<div class="page-head"><h1>随手记</h1><span class="sub">学习笔记与随笔 · 所有人可见</span></div>
+
+<div class="panel">
+  <div class="toolbar" style="margin-bottom:6px">
+    <a class="btn small" href="/app/notes/new">＋ 写一篇</a>
+    <span class="grow"></span>
+    <span class="small muted">共 {{ notes|length }} 篇</span>
+  </div>
+  {% if notes %}
+  <table class="grid">
+    <thead><tr><th>标题</th><th>作者</th><th>更新</th></tr></thead>
+    <tbody>
+      {% for n in notes %}
+      <tr>
+        <td>
+          <a href="/app/notes/{{ n.id }}">{{ n.title }}</a>
+          <div class="small muted" style="margin-top:4px">{{ n.body|striptags|truncate(90) }}</div>
+        </td>
+        <td class="small">{{ n.author }}</td>
+        <td class="small">{{ n.updated_at[:10] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">还没有笔记，去<a href="/app/notes/new">写第一篇</a>吧。</p>{% endif %}
+</div>
+{% endblock %}
