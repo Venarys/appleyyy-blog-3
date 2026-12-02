@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from . import db, models
 from .config import now
@@ -86,11 +86,19 @@ def trend(user_id: int, days: int = 30) -> dict:
 
 
 def gantt(user_id: int) -> list[dict]:
+    """甘特图数据：只给起点、状态与完成日，终点由前端按状态推导。
+
+    进行中的任务没有终点（每天画到当天），所以计划结束日不再参与渲染。
+    没有计划开始日的进行中/已完成任务用创建日期兜底，避免从图里消失。
+    """
     stmt = (
         select(models.tasks)
         .where(
             models.tasks.c.user_id == user_id,
-            models.tasks.c.planned_start.is_not(None),
+            or_(
+                models.tasks.c.planned_start.is_not(None),
+                models.tasks.c.status.in_(("doing", "done")),
+            ),
         )
         .order_by(models.tasks.c.planned_start, models.tasks.c.id)
     )
@@ -99,9 +107,10 @@ def gantt(user_id: int) -> list[dict]:
         out.append(
             {
                 "name": t["title"],
-                "start": t["planned_start"],
-                "end": t["planned_end"] or t["planned_start"],
+                "start": t["planned_start"] or (t["created_at"] or "")[:10],
                 "status": t["status"],
+                "completed": (t["completed_at"] or "")[:10] or None,
             }
         )
+    out.sort(key=lambda t: t["start"])
     return out

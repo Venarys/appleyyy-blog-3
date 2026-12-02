@@ -6,7 +6,7 @@
 <div class="panel">
   <h2>任务时间轴</h2>
   <div class="chart tall" id="gantt" data-chart="gantt" data-payload='{{ gantt_payload|tojson }}'></div>
-  {% if not gantt_payload.tasks %}<p class="empty">还没有带计划日期的任务，在下面添加一条试试。</p>{% endif %}
+  {% if not gantt_payload.tasks %}<p class="empty">还没有任务，在下面添加一条试试。</p>{% endif %}
 </div>
 
 <div class="panel">
@@ -19,8 +19,7 @@
     <label class="field"><span>状态</span>
       <select name="status"><option value="todo">计划中</option><option value="doing">进行中</option><option value="done">已完成</option></select>
     </label>
-    <label class="field"><span>计划开始</span><input type="date" name="planned_start"></label>
-    <label class="field"><span>计划结束</span><input type="date" name="planned_end"></label>
+    <label class="field"><span>开始日期</span><input type="date" name="planned_start"></label>
     <div class="full"><button type="submit">添加任务</button></div>
   </form>
 </div>
@@ -29,14 +28,13 @@
   <h2>全部任务</h2>
   {% if tasks %}
   <table class="grid">
-    <thead><tr><th>任务</th><th>状态</th><th>计划开始</th><th>计划结束</th><th>操作</th></tr></thead>
+    <thead><tr><th>任务</th><th>状态</th><th>开始日期</th><th>操作</th></tr></thead>
     <tbody>
       {% for t in tasks %}
       <tr>
         <td>{{ t.title }}</td>
         <td><span class="pill {{ t.status }}">{{ {'todo':'计划中','doing':'进行中','done':'已完成'}[t.status] }}</span></td>
         <td class="small">{{ t.planned_start or '—' }}</td>
-        <td class="small">{{ t.planned_end or '—' }}</td>
         <td style="white-space:nowrap">
           <details>
             <summary class="btn ghost small">编辑</summary>
@@ -50,8 +48,7 @@
                   <option value="done" {{ 'selected' if t.status == 'done' else '' }}>已完成</option>
                 </select>
               </label>
-              <label class="field"><span>计划开始</span><input type="date" name="planned_start" value="{{ t.planned_start or '' }}"></label>
-              <label class="field"><span>计划结束</span><input type="date" name="planned_end" value="{{ t.planned_end or '' }}"></label>
+              <label class="field"><span>开始日期</span><input type="date" name="planned_start" value="{{ t.planned_start or '' }}"></label>
               <div class="full"><button type="submit" class="small">保存</button></div>
             </form>
           </details>

@@ -107,22 +107,28 @@
   }
 
   function renderGantt(el, payload) {
-    var tasks = (payload.tasks || []).map(function (t) {
-      return {
-        name: t.name, status: t.status,
-        start: parseDay(t.start),
-        end: parseDay(t.end) || parseDay(t.start)
-      };
-    }).filter(function (t) { return t.start && t.end && t.end >= t.start; });
-
-    if (!tasks.length) {
-      el.innerHTML = '<p class="empty">还没有带计划日期的任务。</p>';
-      return;
-    }
-
     // 今天（按本地日历归一到 UTC 的 00:00，避免时区错位）
     var now = new Date();
     var today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+
+    // 终点按状态推导：进行中画到今天（每天自动延长），已完成画到完成日，计划中只占开始日
+    var tasks = (payload.tasks || []).map(function (t) {
+      var start = parseDay(t.start);
+      var end = start;
+      if (t.status === 'done') {
+        var done = parseDay(t.completed);
+        end = done && done > start ? done : start;
+      } else if (t.status === 'doing') {
+        end = today > start ? today : start;
+      }
+      return { name: t.name, status: t.status, start: start, end: end };
+    }).filter(function (t) { return t.start; });
+    tasks.sort(function (a, b) { return a.start - b.start; });
+
+    if (!tasks.length) {
+      el.innerHTML = '<p class="empty">还没有任务。</p>';
+      return;
+    }
 
     // 日期范围：覆盖所有任务与今天，前后各留余量，收尾到整周
     var min = tasks[0].start, max = tasks[0].end;
@@ -174,7 +180,10 @@
     tasks.forEach(function (t, idx) {
       labelsHtml += '<div class="gantt-rowlabel" title="' + esc(t.name) + '">' + esc(t.name) + '</div>';
       var s = dayDiff(t.start, base), e = dayDiff(t.end, base);
-      var tip = t.name + '\n' + fmtDay(t.start) + ' ~ ' + fmtDay(t.end) +
+      var span = t.status === 'doing'
+        ? fmtDay(t.start) + ' ~ 今天（进行中）'
+        : fmtDay(t.start) + ' ~ ' + fmtDay(t.end);
+      var tip = t.name + '\n' + span +
                 '\n状态：' + (statusText[t.status] || t.status || '—');
       barsHtml += '<div class="gantt-bar ' + esc(t.status || 'todo') + '" title="' + esc(tip) +
         '" style="left:' + (s * DAY_W + 3) + 'px;width:' + ((e - s + 1) * DAY_W - 6) +
