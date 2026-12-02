@@ -15,7 +15,7 @@ from sqlalchemy import delete, func, select  # noqa: E402
 
 from app import auth, bloggen, db, models
 from app.config import (  # noqa: E402
-    BACKUP_DIR, CONTENT_DIR, DATA_DIR, DB_PATH, NETDISK_DIR, iso, now, parse,
+    BACKUP_DIR, CONTENT_DIR, DATA_DIR, DB_PATH, iso, now, parse,
 )
 
 cli = typer.Typer(add_completion=False, no_args_is_help=False,
@@ -331,10 +331,7 @@ def stats():
     typer.echo(f"用户数     : {db.scalar(select(func.count()).select_from(models.users))}")
     typer.echo(f"学习记录   : {db.scalar(select(func.count()).select_from(models.study_records))}")
     typer.echo(f"任务数     : {db.scalar(select(func.count()).select_from(models.tasks))}")
-    typer.echo(f"网盘文件   : {db.scalar(select(func.count()).select_from(models.files))}")
     typer.echo(f"注册按钮点击: {db.scalar(select(models.register_clicks.c.cnt)) or 0}")
-    used = sum(p.stat().st_size for p in NETDISK_DIR.rglob("*") if p.is_file())
-    typer.echo(f"网盘占用   : {used / 1024 / 1024:.2f} MB / 100 MB 单文件上限")
 
 
 @cli.command("run")

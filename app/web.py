@@ -1,6 +1,6 @@
-"""FastAPI 应用：页面路由 / JSON API / 网盘。
+"""FastAPI 应用：页面路由 / JSON API。
 
-v0.1 为降低复杂度，三个 APIRouter 集中在同一文件；二期再拆到 routers/。
+v0.1 为降低复杂度，两个 APIRouter 集中在同一文件；二期再拆到 routers/。
 静态博客由 Nginx（本地由 StaticFiles）直出 dist/，动态应用只处理 /app/**。
 """
 from __future__ import annotations
@@ -8,12 +8,11 @@ from __future__ import annotations
 import csv
 import io
 import json
-from urllib.parse import urlencode
 
 from fastapi import (
-    APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile,
+    APIRouter, Depends, FastAPI, Form, HTTPException, Request,
 )
-from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, desc, func, select, update
 
@@ -174,30 +173,6 @@ def _records_query():
 def _valid_view(target: int, current: dict) -> int:
     ids = [u["id"] for u in _users()]
     return target if target in ids else current["id"]
-
-
-def _msg(code: str | None, n: int = 0, f: int = 0) -> tuple[str, str]:
-    return {
-        "uploaded": ("", f"已上传 {n} 个文件" if n else "上传成功"),
-        "partial": ("", f"成功 {n} 个，失败 {f} 个"),
-        "uploadfail": ("上传失败，请重试", ""),
-        "mkdir": ("", "文件夹已创建"),
-        "renamed": ("", "已重命名"),
-        "moved": ("", "已移动"),
-        "deleted": ("", "已删除选中项目"),
-        "invalid": ("操作失败：名称或路径不合法", ""),
-    }.get(code or "", ("", ""))
-
-
-def _files_back(folder: str, msg: str, n: int = 0, f: int = 0):
-    params = {"msg": msg}
-    if n:
-        params["n"] = str(n)
-    if f:
-        params["f"] = str(f)
-    if folder:
-        params["path"] = folder
-    return RedirectResponse("/app/files?" + urlencode(params), status_code=303)
 
 
 # ================================================================ 页面路由
@@ -731,99 +706,6 @@ def api_gantt(user_id: int = 0, u=Depends(auth.require_api_user)):
     return {"tasks": services.gantt(_valid_view(user_id, u))}
 
 
-# ================================================================ 网盘
-files = APIRouter(prefix="/app/files")
-
-
-@files.get("")
-def files_page(request: Request, msg: str = "", n: int = 0, f: int = 0,
-               path: str = "", u=Depends(auth.require_user)):
-    error, notice = _msg(msg, n, f)
-    return render(
-        "files.html",
-        **auth.tctx(request, u, active="files", entries=services.list_entries(path),
-                    folder=path, error=error, notice=notice),
-    )
-
-
-@files.post("/upload")
-async def files_upload(
-    request: Request,
-    file: list[UploadFile] = File(...),
-    folder: str = Form(""),
-    u=Depends(auth.require_user),
-    _=Depends(auth.check_csrf),
-):
-    ok = bad = 0
-    for up in file:
-        try:
-            await services.save_upload(up, up.filename or "unnamed", u["id"],
-                                       up.content_type or "", folder)
-            ok += 1
-        except Exception:
-            bad += 1
-    if ok and bad:
-        return _files_back(folder, "partial", ok, bad)
-    if ok:
-        return _files_back(folder, "uploaded", ok)
-    return _files_back(folder, "uploadfail")
-
-
-@files.get("/download")
-def files_download(path: str = "", u=Depends(auth.require_user)):
-    try:
-        full = services._full(path)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="非法路径")
-    if not full.is_file():
-        raise HTTPException(status_code=404, detail="文件不存在")
-    return FileResponse(full, filename=services.file_meta(path) or full.name,
-                        media_type="application/octet-stream")
-
-
-@files.post("/mkdir")
-def files_mkdir(request: Request, folder: str = Form(""), name: str = Form(""),
-                u=Depends(auth.require_user), _=Depends(auth.check_csrf)):
-    try:
-        services.mkdir(folder, name)
-    except (ValueError, OSError):
-        return _files_back(folder, "invalid")
-    return _files_back(folder, "mkdir")
-
-
-@files.post("/rename")
-def files_rename(request: Request, folder: str = Form(""), path: str = Form(""),
-                 name: str = Form(""), u=Depends(auth.require_user),
-                 _=Depends(auth.check_csrf)):
-    try:
-        services.rename_entry(path, name)
-    except (ValueError, OSError):
-        return _files_back(folder, "invalid")
-    return _files_back(folder, "renamed")
-
-
-@files.post("/move")
-def files_move(request: Request, folder: str = Form(""), path: str = Form(""),
-               target: str = Form(""), u=Depends(auth.require_user),
-               _=Depends(auth.check_csrf)):
-    try:
-        services.move_entry(path, target)
-    except (ValueError, OSError):
-        return _files_back(folder, "invalid")
-    return _files_back(folder, "moved")
-
-
-@files.post("/delete")
-def files_delete(request: Request, folder: str = Form(""),
-                 paths: list[str] = Form([]), u=Depends(auth.require_user),
-                 _=Depends(auth.check_csrf)):
-    try:
-        services.delete_entries(paths)
-    except (ValueError, OSError):
-        return _files_back(folder, "invalid")
-    return _files_back(folder, "deleted")
-
-
 # ================================================================ 组装
 
 
@@ -843,7 +725,6 @@ def create_app() -> FastAPI:
     async def _need_login(request: Request, exc):
         return RedirectResponse("/app/login", status_code=303)
 
-    application.include_router(files)
     application.include_router(api)
     application.include_router(pages)
 

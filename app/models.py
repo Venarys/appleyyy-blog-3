@@ -75,18 +75,6 @@ study_records = Table(
     Column("created_at", Text, nullable=False),
 )
 
-files = Table(
-    "files",
-    metadata,
-    Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("stored_name", Text, nullable=False, unique=True),
-    Column("original_name", Text, nullable=False),
-    Column("size", Integer, nullable=False),
-    Column("mime", Text, nullable=False, default="application/octet-stream"),
-    Column("uploader_id", Integer, nullable=False),
-    Column("created_at", Text, nullable=False),
-)
-
 # 随手记：全员可读，仅作者可改删；正文存 Markdown 原文
 notes = Table(
     "notes",

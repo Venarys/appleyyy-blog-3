@@ -332,7 +332,6 @@ figure.highlight .comment, figure.highlight .meta { color: var(--muted); }
 .theme-transitioning .sidebar,
 .theme-transitioning .content,
 .theme-transitioning .login-card,
-.theme-transitioning .dropzone,
 .theme-transitioning .alert,
 .theme-transitioning .tag,
 .theme-transitioning .pill,
@@ -393,16 +392,6 @@ figure.highlight .comment, figure.highlight .meta { color: var(--muted); }
 .captcha-line { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
 .captcha-line .q { font-weight: 600; white-space: nowrap; background: var(--card-bg-color);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
-
-/* 网盘拖拽 */
-.dropzone {
-  border: 2px dashed var(--line); border-radius: var(--radius); padding: 26px;
-  text-align: center; color: var(--muted); background: var(--card-bg-color); font-size: 14px;
-  transition: .15s;
-}
-.dropzone.over { border-color: var(--accent); background: var(--brand-soft); color: var(--accent); }
-.dropzone input[type=file] { display: none; }
-.dropzone .pick { color: var(--accent); font-weight: 600; cursor: pointer; }
 
 @media (max-width: 900px) {
   .blog-shell { grid-template-columns: 1fr; }

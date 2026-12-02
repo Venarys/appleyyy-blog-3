@@ -24,7 +24,6 @@ from .config import (
     LOCK_STEPS,
     LOGIN_MAX_FAILURES,
     LOGIN_WINDOW,
-    MAX_UPLOAD_MB,
     REMEMBER_DAYS,
     SESSION_DAYS,
     iso,
@@ -319,7 +318,6 @@ def tctx(request: Request, user=None, **extra) -> dict:
     base = {
         "user": user,
         "csrf": make_csrf(request),
-        "max_upload_mb": MAX_UPLOAD_MB,
         "remember_days": REMEMBER_DAYS,
     }
     base.update(extra)

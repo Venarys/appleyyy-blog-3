@@ -1,7 +1,7 @@
 """全局路径与常量。
 
 所有数据路径都可用环境变量覆盖：本地 demo 默认落在项目内 src/data、src/dist；
-上线时把 APP_NETDISK_DIR 指到 /srv/netdisk、APP_DATA_DIR 指到 /srv/webapp/data 即可，
+上线时把 APP_DATA_DIR 指到 /srv/webapp/data 即可，
 业务代码不用改。
 """
 from __future__ import annotations
@@ -43,7 +43,6 @@ def _p(env: str, default: Path) -> Path:
 DATA_DIR = _p("APP_DATA_DIR", SRC_ROOT / "data")
 DIST_DIR = _p("APP_DIST_DIR", SRC_ROOT / "dist")
 CONTENT_DIR = _p("APP_CONTENT_DIR", SRC_ROOT / "content")
-NETDISK_DIR = _p("APP_NETDISK_DIR", DATA_DIR / "netdisk")
 BACKUP_DIR = DATA_DIR / "backups"
 
 STATIC_DIR = APP_DIR / "static"
@@ -51,8 +50,6 @@ TEMPLATE_DIR = APP_DIR / "templates"
 DB_PATH = DATA_DIR / "app.db"
 
 # 业务常量
-MAX_UPLOAD = 100 * 1024 * 1024
-MAX_UPLOAD_MB = MAX_UPLOAD // (1024 * 1024)
 SESSION_DAYS = 7
 REMEMBER_DAYS = 180
 LOGIN_MAX_FAILURES = 5
@@ -64,7 +61,6 @@ for _d in (
     DATA_DIR,
     DIST_DIR,
     CONTENT_DIR / "posts",
-    NETDISK_DIR,
     BACKUP_DIR,
     STATIC_DIR,
     TEMPLATE_DIR,
