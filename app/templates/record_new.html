@@ -11,22 +11,22 @@
     <label class="field"><span>已完成任务<span class="req">*</span></span>
       <select name="completed_choice" id="completed_choice" data-toggle-select="completed_custom_wrap">
         <option value="custom" {{ 'selected' if completed_choice == 'custom' else '' }}>自定义新任务…</option>
-        {% for t in tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if completed_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
+        {% for t in completed_tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if completed_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
       </select>
     </label>
     <label class="field" id="completed_custom_wrap"><span>新任务名称<span class="req">*</span></span>
-      <input type="text" name="completed_custom" value="{{ completed_custom }}" placeholder="例如：看完 Redis 持久化章节">
+      <input type="text" name="completed_custom" value="{{ completed_custom }}" placeholder="例如：看完 Redis 持久化章节" autocomplete="off">
     </label>
 
     <label class="field"><span>正在进行中的任务</span>
       <select name="ongoing_choice" id="ongoing_choice" data-toggle-select="ongoing_custom_wrap">
         <option value="none" {{ 'selected' if ongoing_choice == 'none' else '' }}>不填写</option>
         <option value="custom" {{ 'selected' if ongoing_choice == 'custom' else '' }}>自定义新任务…</option>
-        {% for t in tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if ongoing_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
+        {% for t in ongoing_tasks %}<option value="existing:{{ t.id }}" {{ 'selected' if ongoing_choice == 'existing:' ~ t.id else '' }}>{{ t.title }}</option>{% endfor %}
       </select>
     </label>
     <label class="field" id="ongoing_custom_wrap"><span>新任务名称</span>
-      <input type="text" name="ongoing_custom" value="{{ ongoing_custom }}" placeholder="例如：刷完算法专题">
+      <input type="text" name="ongoing_custom" value="{{ ongoing_custom }}" placeholder="例如：刷完算法专题" autocomplete="off">
     </label>
 
     <label class="field"><span>任务耗时（小时）<span class="req">*</span></span>

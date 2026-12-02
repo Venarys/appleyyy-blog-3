@@ -25,34 +25,61 @@ app = None  # 由 create_app() 构造，见文件末尾
 RECORDS_PER_PAGE = 20
 
 
+def _keep_task_ids(src: dict | None, id_key: str, choice_key: str) -> set[int]:
+    """编辑记录时保留当前引用的任务，即使它已经是 done。"""
+    if not src:
+        return set()
+    if src.get(id_key):
+        return {int(src[id_key])}
+    choice = str(src.get(choice_key) or "")
+    if choice.startswith("existing:"):
+        try:
+            return {int(choice.split(":", 1)[1])}
+        except ValueError:
+            pass
+    return set()
+
+
 def _record_form_ctx(u, record: dict | None = None, error: str = "",
                      action: str = "/app/records/new", editing: bool = False,
                      values: dict | None = None) -> dict:
     """学习记录表单的公共上下文：新建与编辑共用同一模板。"""
-    tasks = db.rows(
+    all_tasks = db.rows(
         select(models.tasks)
         .where(models.tasks.c.user_id == u["id"])
         .order_by(desc(models.tasks.c.id))
     )
+    src = record or values
+    keep_completed = _keep_task_ids(src, "completed_task_id", "completed_choice")
+    keep_ongoing = _keep_task_ids(src, "ongoing_task_id", "ongoing_choice")
+    completed_tasks = [t for t in all_tasks
+                       if t["status"] != "done" or t["id"] in keep_completed]
+    ongoing_tasks = [t for t in all_tasks
+                     if t["status"] != "done" or t["id"] in keep_ongoing]
     form = dict(
-        action=action, editing=editing, error=error, tasks=tasks,
+        action=action, editing=editing, error=error,
+        completed_tasks=completed_tasks, ongoing_tasks=ongoing_tasks,
         today_h=services.today_hours(u["id"]),
         completed_choice="custom", completed_custom="",
         ongoing_choice="none", ongoing_custom="",
         duration_h=1.0, detail="", insights="", mood="", importance="",
     )
     if record:
+        completed_id = record.get("completed_task_id")
+        ongoing_id = record.get("ongoing_task_id")
         form.update(
-            completed_choice=(f"existing:{record['completed_task_id']}"
-                              if record["completed_task_id"] else "custom"),
-            completed_custom=record["completed_task_text"] or "",
-            ongoing_choice=(f"existing:{record['ongoing_task_id']}"
-                            if record["ongoing_task_id"]
-                            else ("custom" if record["ongoing_task_text"] else "none")),
-            ongoing_custom=record["ongoing_task_text"] or "",
-            duration_h=record["duration_h"], detail=record["detail"],
-            insights=record["insights"] or "", mood=record["mood"] or "",
-            importance=str(record["importance"] or ""),
+            completed_choice=(f"existing:{completed_id}" if completed_id
+                              else record.get("completed_choice", "custom")),
+            completed_custom=record.get("completed_custom",
+                                        record.get("completed_task_text") or ""),
+            ongoing_choice=(f"existing:{ongoing_id}" if ongoing_id
+                            else record.get("ongoing_choice",
+                                            "custom" if record.get("ongoing_task_text") else "none")),
+            ongoing_custom=record.get("ongoing_custom",
+                                      record.get("ongoing_task_text") or ""),
+            duration_h=record.get("duration_h", 1.0), detail=record.get("detail", ""),
+            insights=record.get("insights") or "", mood=record.get("mood") or "",
+            importance=str(record.get("importance") or ""),
         )
     if values:
         form.update(values)
