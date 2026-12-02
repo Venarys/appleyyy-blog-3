@@ -10,13 +10,23 @@ from .config import now
 
 # ---------------------------------------------------------------- 统计聚合
 
+# SQLite 的 date()/strftime() 会把带 +08:00 的 ISO 文本先换算成 UTC，
+# 导致 0:00-7:59 的记录落到前一天。created_at 本身就是东八区墙上时间，
+# 这里直接截取文本的本地日期部分，和列表页的 created_at[:10] 保持一致。
+def _local_day():
+    return func.substr(models.study_records.c.created_at, 1, 10)
+
+
+def _local_year():
+    return func.substr(models.study_records.c.created_at, 1, 4)
+
 
 def today_hours(user_id: int) -> float:
     d = now().date().isoformat()
     v = db.scalar(
         select(func.coalesce(func.sum(models.study_records.c.duration_h), 0.0)).where(
             models.study_records.c.user_id == user_id,
-            func.date(models.study_records.c.created_at) == d,
+            _local_day() == d,
         )
     )
     return round(float(v or 0.0), 2)
@@ -44,14 +54,14 @@ def summary(user_id: int) -> dict:
 def heatmap(user_id: int, year: int) -> list[list]:
     stmt = (
         select(
-            func.date(models.study_records.c.created_at).label("d"),
+            _local_day().label("d"),
             func.sum(models.study_records.c.duration_h).label("h"),
         )
         .where(
             models.study_records.c.user_id == user_id,
-            func.strftime("%Y", models.study_records.c.created_at) == str(year),
+            _local_year() == str(year),
         )
-        .group_by(func.date(models.study_records.c.created_at))
+        .group_by(_local_day())
     )
     return [[r["d"], round(float(r["h"]), 2)] for r in db.rows(stmt)]
 
@@ -61,14 +71,14 @@ def trend(user_id: int, days: int = 30) -> dict:
     start = end - timedelta(days=days - 1)
     stmt = (
         select(
-            func.date(models.study_records.c.created_at).label("d"),
+            _local_day().label("d"),
             func.sum(models.study_records.c.duration_h).label("h"),
         )
         .where(
             models.study_records.c.user_id == user_id,
-            func.date(models.study_records.c.created_at) >= start.isoformat(),
+            _local_day() >= start.isoformat(),
         )
-        .group_by(func.date(models.study_records.c.created_at))
+        .group_by(_local_day())
     )
     data = {r["d"]: round(float(r["h"]), 2) for r in db.rows(stmt)}
     dates = [(start + timedelta(days=i)).isoformat() for i in range(days)]
