@@ -10,11 +10,17 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import xml.etree.ElementTree as etree
 from collections import OrderedDict
 from pathlib import Path
 
 import markdown
 import yaml
+from markdown.extensions import Extension
+from markdown.extensions.codehilite import CodeHiliteExtension
+from markdown.inlinepatterns import InlineProcessor
+from markdown.util import AtomicString
+from pygments.formatters import HtmlFormatter
 
 from .config import CONTENT_DIR, DIST_DIR
 from .templating import jinja
@@ -22,6 +28,108 @@ from .templating import jinja
 _FM = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.S)
 _TAG_RE = re.compile(r"<[^>]+>")
 _TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
+# 公式检测与保护：MathJax 支持 $...$ / $$...$$ / \(...\) / \[...\]
+_MATH_RE = re.compile(
+    r"\$\$.+?\$\$|(?<!\$)\$(?!\$)[^$\n]+?\$(?!\$)|\\\[.+?\\\]|\\\(.+?\\\)",
+    re.S,
+)
+
+
+class _MathProcessor(InlineProcessor):
+    """把公式包进 span 并标成 AtomicString，避免 * 和 _ 被当成强调。"""
+
+    def handleMatch(self, m, data):
+        el = etree.Element("span")
+        el.set("class", "math")
+        el.text = AtomicString(m.group(0))
+        return el, m.start(0), m.end(0)
+
+
+class _MathExtension(Extension):
+    def extendMarkdown(self, md):
+        md.inlinePatterns.register(
+            _MathProcessor(r"\\\[(.+?)\\\]", md), "math-display-bracket", 108
+        )
+        md.inlinePatterns.register(
+            _MathProcessor(r"\$\$(.+?)\$\$", md), "math-display-dollar", 107
+        )
+        md.inlinePatterns.register(
+            _MathProcessor(r"\\\((.+?)\\\)", md), "math-inline-paren", 106
+        )
+        md.inlinePatterns.register(
+            _MathProcessor(r"(?<!\$)\$(?!\$)([^$\n]+?)(?<!\$)\$(?!\$)", md),
+            "math-inline-dollar",
+            105,
+        )
+
+
+# Pygments 短类名 -> 老站 CSS 认识的长类名，配色沿用 app.css
+_TOKEN_CLASSES = {
+    "k": "keyword", "kc": "keyword", "kd": "keyword", "kn": "keyword",
+    "kp": "keyword", "kr": "keyword", "kt": "keyword", "ow": "keyword",
+    "nb": "built_in", "bp": "built_in",
+    "nc": "type", "nn": "type",
+    "nf": "function", "fm": "function", "nd": "function",
+    "s": "string", "s1": "string", "s2": "string", "sa": "string",
+    "sb": "string", "sc": "string", "sd": "string", "se": "string",
+    "sh": "string", "si": "string", "sx": "string", "sr": "string",
+    "ss": "string",
+    "m": "number", "mb": "number", "mf": "number", "mh": "number",
+    "mi": "number", "mo": "number", "il": "number", "no": "number",
+    "c": "comment", "c1": "comment", "cm": "comment", "cs": "comment",
+    "cp": "comment", "ch": "comment",
+    "ne": "title",
+}
+
+
+class _FigureFormatter(HtmlFormatter):
+    """输出老站的 figure.highlight 表格结构，复用现有 CSS 与复制按钮。"""
+
+    def __init__(self, **options):
+        options["nowrap"] = True
+        options["linenos"] = False
+        super().__init__(**options)
+
+    def _get_css_class(self, ttype):
+        cls = super()._get_css_class(ttype)
+        return _TOKEN_CLASSES.get(cls, cls)
+
+    def format(self, tokensource, outfile):
+        rows = list(self._format_lines(tokensource))
+        lines = [row[1][:-1] if row[1].endswith("\n") else row[1] for row in rows]
+        if lines and lines[-1] == "":
+            lines.pop()
+        if not lines:
+            lines = [""]
+        lang = self.options.get("lang_str") or ""
+        if lang.startswith("language-"):
+            lang = lang[len("language-"):]
+        lang = re.sub(r"[^\w+#.-]", "", lang) or "plaintext"
+        if lang == "text":
+            lang = "plaintext"
+        gutter = "<br>".join(
+            f'<span class="line">{i}</span>' for i in range(1, len(lines) + 1)
+        )
+        code = "<br>".join(f'<span class="line">{line}</span>' for line in lines)
+        outfile.write(
+            f'<figure class="highlight {lang}"><table><tr>'
+            f'<td class="gutter"><pre>{gutter}</pre></td>'
+            f'<td class="code"><pre>{code}</pre></td>'
+            f'</tr></table></figure>'
+        )
+
+
+def _render_md(body: str) -> tuple[str, bool]:
+    """渲染 Markdown 正文，返回 (html, 是否含公式)。"""
+    html = markdown.markdown(
+        body,
+        extensions=[
+            "extra",
+            _MathExtension(),
+            CodeHiliteExtension(pygments_formatter=_FigureFormatter, guess_lang=False),
+        ],
+    )
+    return html, bool(_MATH_RE.search(body))
 
 
 def _time_of(meta: dict) -> str:
@@ -55,7 +163,7 @@ def _parse_md(path: Path) -> dict:
     tags = meta.get("tags") or []
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",") if t.strip()]
-    html = markdown.markdown(body, extensions=["extra"])
+    html, has_math = _render_md(body)
     plain = _TAG_RE.sub("", html)
     slug = str(meta.get("slug") or path.stem)
     return {
@@ -69,7 +177,7 @@ def _parse_md(path: Path) -> dict:
         "url": f"/posts/{slug}/",
         "is_page": False,
         "is_legacy": False,
-        "has_math": False,
+        "has_math": has_math,
         "category": "",
         "note": "",
     }

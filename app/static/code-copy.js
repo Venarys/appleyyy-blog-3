@@ -1,8 +1,9 @@
 /* 代码块复制按钮：零依赖，仅文章页按需绑定。
    - 老站 figure.highlight：<figure><table><td class="gutter"><td class="code"><pre><span class="line">...<br>
    - 新文 md：<pre><code>...
-   因为 figure/pre 自带 overflow-x:auto，按钮统一放在外层 .code-wrap 上，
-   避免被横向滚动裁切；复制时排除行号列并把 <br> 还原为换行。 */
+   figure/pre 是各自的横向滚动容器（CSS 中显式设置 overflow-x:auto），
+   按钮统一放在外层 .code-wrap 上，避免被横向滚动裁切；
+   复制时排除行号列并把 <br> 还原为换行。 */
 (function () {
   'use strict';
 

@@ -8,6 +8,7 @@ jinja2>=3.1,<4
 SQLAlchemy>=2.0,<2.1
 python-multipart>=0.0.9
 Markdown>=3.5
+Pygments>=2.17,<3
 PyYAML>=6.0
 typer>=0.12,<0.16
 argon2-cffi>=23.1

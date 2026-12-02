@@ -16,9 +16,13 @@
   --link-color: #555;
   --link-hover-color: #222;
   --blockquote-color: #666;
-  --highlight-background: #f3f3f3;
-  --highlight-foreground: #444;
-  --highlight-gutter-background: #e1e1e1;
+  /* 代码块固定暗色，不随站点明暗切换 */
+  --code-bg: #1f2329;
+  --code-fg: #e6edf3;
+  --code-line: #353b44;
+  --code-gutter-bg: #171a1f;
+  --code-gutter-fg: #7d8590;
+  --code-scrollbar: #4b525c;
   --brand-soft: #fdf1ea;
   --ok: #2f9e6f;
   --danger: #d94b4b;
@@ -40,9 +44,6 @@
   --link-color: #ccc;
   --link-hover-color: #fff;
   --blockquote-color: #bbb;
-  --highlight-background: #1c1b1b;
-  --highlight-foreground: #ddd;
-  --highlight-gutter-background: #323131;
   --brand-soft: #3d302a;
   --shadow: 0 0 4px rgba(0, 0, 0, .3);
   color-scheme: dark;
@@ -280,45 +281,58 @@ a.tag:hover { color: var(--accent); border-color: var(--accent); }
   color: var(--blockquote-color); background: var(--card-bg-color);
 }
 .article-body hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
-/* 代码块：JS 会给每个 figure.highlight / pre 包一层 .code-wrap 用于放复制按钮 */
-figure.highlight { margin: 16px 0; background: var(--highlight-background); border-radius: var(--radius); overflow-x: auto; }
+/* 代码块：JS 会给每个 figure.highlight / pre 包一层 .code-wrap 用于放复制按钮。
+   固定暗色主题，不随站点明暗切换。figure/pre 自身是横向滚动容器：裸 <pre><code>
+   （Markdown 文章）没有 figure.highlight 的 overflow，缺了它长行会直接画出卡片
+   边框，底部也不会有滚动条。 */
+figure.highlight,
+.code-wrap > pre {
+  max-width: 100%;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-scrollbar) transparent;
+}
+figure.highlight { margin: 16px 0; }
+figure.highlight::-webkit-scrollbar,
+.code-wrap > pre::-webkit-scrollbar { height: 10px; }
+figure.highlight::-webkit-scrollbar-thumb,
+.code-wrap > pre::-webkit-scrollbar-thumb { background: var(--code-scrollbar); border-radius: 5px; }
+figure.highlight::-webkit-scrollbar-track,
+.code-wrap > pre::-webkit-scrollbar-track { background: transparent; }
+
 .code-wrap { position: relative; margin: 16px 0; }
 .code-wrap > figure.highlight,
 .code-wrap > pre { margin: 0; }
-.code-wrap > pre { padding: 34px 12px 10px; }
+.code-wrap > pre { padding: 34px 12px 10px; font-size: 13px; line-height: 1.55; }
+.code-wrap > pre code { color: inherit; background: transparent; }
 .code-copy {
   position: absolute; top: 6px; right: 8px; z-index: 3;
   padding: 2px 9px; font-size: 12px; line-height: 1.6;
-  background: var(--content-bg-color); color: var(--muted);
-  border: 1px solid var(--line); border-radius: var(--radius);
-  opacity: .5; cursor: pointer;
+  background: #2b3138; color: #9aa4b2;
+  border: 1px solid var(--code-line); border-radius: var(--radius);
+  opacity: .6; cursor: pointer;
 }
 .code-wrap:hover .code-copy,
 .code-copy:focus-visible,
 .code-copy.done { opacity: 1; }
-.code-copy:hover { color: var(--accent); border-color: var(--accent); background: var(--content-bg-color); }
-.code-copy.done { color: var(--ok); border-color: var(--ok); }
+.code-copy:hover { color: var(--accent); border-color: var(--accent); background: #343b44; }
+.code-copy.done { color: #7ee2a8; border-color: #7ee2a8; }
 figure.highlight table { width: 100%; border-collapse: collapse; }
 figure.highlight td { border: 0; padding: 0; }
-figure.highlight .gutter { width: 1%; min-width: 34px; background: var(--highlight-gutter-background); text-align: right; }
-figure.highlight pre { margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.55; color: var(--highlight-foreground); }
-figure.highlight .gutter pre { padding-right: 10px; color: var(--muted); user-select: none; }
+figure.highlight .gutter { width: 1%; min-width: 34px; background: var(--code-gutter-bg); text-align: right; }
+figure.highlight pre { margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.55; color: var(--code-fg); }
+figure.highlight .gutter pre { padding-right: 10px; color: var(--code-gutter-fg); user-select: none; }
 figure.highlight .code pre { white-space: pre; }
+/* 暗色代码高亮配色（GitHub Dark 风格），明暗主题共用 */
 figure.highlight .keyword, figure.highlight .built_in, figure.highlight .type,
-figure.highlight .title, figure.highlight .function { color: #c7254e; }
-figure.highlight .string, figure.highlight .subst, figure.highlight .literal { color: #2f9e6f; }
-figure.highlight .number, figure.highlight .params { color: #b8860b; }
-figure.highlight .comment, figure.highlight .meta { color: var(--muted); }
-:root[data-theme="dark"] figure.highlight .keyword,
-:root[data-theme="dark"] figure.highlight .built_in,
-:root[data-theme="dark"] figure.highlight .type,
-:root[data-theme="dark"] figure.highlight .title,
-:root[data-theme="dark"] figure.highlight .function { color: #f08d8d; }
-:root[data-theme="dark"] figure.highlight .string,
-:root[data-theme="dark"] figure.highlight .subst,
-:root[data-theme="dark"] figure.highlight .literal { color: #8fd0ae; }
-:root[data-theme="dark"] figure.highlight .number,
-:root[data-theme="dark"] figure.highlight .params { color: #e0c07a; }
+figure.highlight .title, figure.highlight .function { color: #ff7b72; }
+figure.highlight .string, figure.highlight .subst, figure.highlight .literal { color: #a5d6ff; }
+figure.highlight .number, figure.highlight .params { color: #79c0ff; }
+figure.highlight .comment, figure.highlight .meta { color: #8b949e; }
 
 /* 主题切换过渡：仅在切换瞬间（.theme-transitioning 约 260ms）对颜色生效，
    平时不挂 transition，避免拖慢 hover / 输入等交互；尊重系统减少动效设置。 */
