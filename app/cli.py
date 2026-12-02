@@ -91,8 +91,8 @@ def db_seed():
                     models.tasks.insert().values(
                         user_id=me, title=title,
                         status=("done" if i < 3 else "doing" if i < 6 else "todo"),
-                        planned_start=start.isoformat(), planned_end=end.isoformat(),
-                        completed_at=iso() if i < 3 else None,
+                        planned_start=start.isoformat(),
+                        completed_at=(f"{end.isoformat()}T18:00:00+08:00" if i < 3 else None),
                         created_at=iso(now() - timedelta(days=60)),
                     )
                 )

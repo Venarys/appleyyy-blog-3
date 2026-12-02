@@ -35,7 +35,7 @@ def _record_form_ctx(u, record: dict | None = None, error: str = "",
         .order_by(desc(models.tasks.c.id))
     )
     form = dict(
-        action=action, editing=editing, error=error, tasks=tasks,
+        action=action, editing=editing, error=error,
         today_h=services.today_hours(u["id"]),
         completed_choice="custom", completed_custom="",
         ongoing_choice="none", ongoing_custom="",
@@ -56,6 +56,18 @@ def _record_form_ctx(u, record: dict | None = None, error: str = "",
         )
     if values:
         form.update(values)
+    # 已完成下拉不列已完成任务；编辑旧记录时保留它已选中的那条，避免选项丢失。
+    selected = form["completed_choice"]
+    keep_id = None
+    if selected.startswith("existing:"):
+        try:
+            keep_id = int(selected.split(":", 1)[1])
+        except ValueError:
+            pass
+    form["completed_tasks"] = [
+        t for t in tasks if t["status"] != "done" or t["id"] == keep_id
+    ]
+    form["ongoing_tasks"] = [t for t in tasks if t["status"] != "done"]
     return form
 
 
@@ -88,12 +100,32 @@ def _record_save(u, v: dict) -> str | None:
                     models.tasks.c.id == tid, models.tasks.c.user_id == u["id"]
                 )
             )
-            return (tid, t["title"]) if t else (None, None)
+            if not t:
+                return None, None
+            # 新建记录时选择已有任务作为「已完成」，即视为该任务完成并封口；
+            # 编辑旧记录只改记录的引用，不回写任务状态和日期。
+            if status == "done" and not v.get("_rid") and t["status"] != "done":
+                db.run(
+                    update(models.tasks)
+                    .where(models.tasks.c.id == tid)
+                    .values(
+                        status="done", completed_at=iso(),
+                        planned_start=t["planned_start"] or today,
+                    )
+                )
+            elif status == "doing" and t["status"] == "todo":
+                db.run(
+                    update(models.tasks)
+                    .where(models.tasks.c.id == tid)
+                    .values(status="doing",
+                            planned_start=t["planned_start"] or today)
+                )
+            return tid, t["title"]
         if choice == "custom" and custom.strip():
             tid = db.run(
                 models.tasks.insert().values(
                     user_id=u["id"], title=custom.strip(), status=status,
-                    planned_start=today, planned_end=today,
+                    planned_start=today,
                     completed_at=iso() if status == "done" else None,
                     created_at=iso(),
                 )
@@ -439,7 +471,6 @@ def tasks_post(
     title: str = Form(""),
     status: str = Form("todo"),
     planned_start: str = Form(""),
-    planned_end: str = Form(""),
     u=Depends(auth.require_user),
     _=Depends(auth.check_csrf),
 ):
@@ -449,7 +480,6 @@ def tasks_post(
                 user_id=u["id"], title=title.strip(),
                 status=status if status in ("todo", "doing", "done") else "todo",
                 planned_start=planned_start or None,
-                planned_end=planned_end or None,
                 completed_at=iso() if status == "done" else None,
                 created_at=iso(),
             )
@@ -472,20 +502,22 @@ def _owned_task(tid: int, u):
 def task_update(
     tid: int, request: Request,
     title: str = Form(""), status: str = Form("todo"),
-    planned_start: str = Form(""), planned_end: str = Form(""),
+    planned_start: str = Form(""),
     u=Depends(auth.require_user), _=Depends(auth.check_csrf),
 ):
-    _owned_task(tid, u)
+    t = _owned_task(tid, u)
     if not title.strip():
         return RedirectResponse("/app/tasks?msg=empty-title", status_code=303)
+    status = status if status in ("todo", "doing", "done") else "todo"
     db.run(
         update(models.tasks)
         .where(models.tasks.c.id == tid)
         .values(
             title=title.strip()[:200],
-            status=status if status in ("todo", "doing", "done") else "todo",
-            planned_start=planned_start or None, planned_end=planned_end or None,
-            completed_at=iso() if status == "done" else None,
+            status=status,
+            planned_start=planned_start or None,
+            # 已完成任务再次编辑时保留原完成日，避免甘特图终点被改到今天
+            completed_at=(t["completed_at"] or iso()) if status == "done" else None,
         )
     )
     return RedirectResponse("/app/tasks", status_code=303)
