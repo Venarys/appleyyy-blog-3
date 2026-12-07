@@ -16,9 +16,7 @@
 
 ![博客首页示例](<readme_img/Screenshot from 2026-12-07 19-03-01.png>)
 
-移动端效果
-
-![移动端博客首页示例](readme_img/2.png)
+[移动端博客首页示例](readme_img/2.png)
 
 
 学习记录私有平台，我是受到了ysyx的记录项目启发，做的一个给我自己使用的，记录学习数据的平台，每次学了什么记录下来，也有点类似git commit, 然后能有一些成就感，激励我学习吧。
@@ -31,9 +29,7 @@
 
 ![alt text](<readme_img/Screenshot from 2026-12-07 19-02-42.png>)
 
-移动端效果
-
-![alt text](readme_img/1.png) 
+[移动端效果](readme_img/1.png) 
 
 大致就是这样，我觉得还挺好用的。
 
