@@ -21,7 +21,7 @@
 | 数据库 | SQLite + SQLAlchemy Core | 不使用 ORM，表用 `Table` 定义，查询用 `select()` 表达式 |
 | 认证 | argon2-cffi（缺失时降级 scrypt） | 密码哈希；会话 token 只存 sha256 |
 | 博客生成 | Markdown + Pygments + PyYAML | 自研生成器，零 Node |
-| 图表 | ECharts（本地 vendor） | 热力图、30 天趋势 |
+| 图表 | ECharts（本地 vendor） | 热力图、趋势图，移动端自适应 |
 | 公式 | MathJax（本地 vendor） | 仅文章含公式时加载，SVG 输出 |
 | 前端 | 原生 HTML/CSS/JS | 无框架、无打包，主题切换与代码复制为手写脚本 |
 | CLI | Typer | 支持一次性命令与无参数交互式 REPL |
@@ -44,7 +44,7 @@ src/
 │   ├── web.py              全部页面路由与 JSON API
 │   ├── services.py         统计聚合与甘特图数据
 │   ├── bloggen.py          静态博客生成器
-│   ├── templating.py       Jinja2 环境与安全的 Markdown 渲染
+│   ├── templating.py       Jinja2 环境、静态资源版本号与安全的 Markdown 渲染
 │   ├── cli.py              命令行控制台
 │   ├── templates/          博客与平台页面模板
 │   └── static/             CSS、前端 JS、ECharts、MathJax、图标
@@ -97,6 +97,7 @@ uv run webapp
 - 路由注册顺序固定：先 `api`，再 `pages`，最后 `/static` 与 `/`；`/` 必须最后 mount，否则会吞掉其他路径。
 - 页面与 API 都集中在 `app/web.py`，这是为降低 v0.x 复杂度的刻意选择。
 - 数据库访问统一走 `app/db.py` 的参数化助手，不拼接 SQL 字符串。
+- 模板里的 CSS/JS/图标 URL 通过 `templating.asset_ver()` 追加文件 mtime 查询参数，文件一变 URL 就变，避免浏览器继续用旧缓存。
 - 所有时间通过 `config.now()/iso()` 生成，固定东八区（UTC+8），数据库中以 ISO 文本存储。
 - 依赖注入用于认证：页面用 `auth.require_user`，API 用 `auth.require_api_user`，所有 POST 额外依赖 `auth.check_csrf`。
 
@@ -127,7 +128,7 @@ uv run webapp
 - **防枚举**：账号不存在与密码错误统一返回「用户名或密码错误」。
 - **CSRF**：所有 POST 表单带隐藏字段 `csrf_token`，值由 `sid` 派生，路由用 `Depends(auth.check_csrf)` 校验；Cookie 为 `SameSite=Lax`。
 - **XSS**：随手记正文先 HTML 转义再渲染 Markdown，并过滤 `javascript:` 等链接协议；模板默认自动转义。
-- **Cookie**：`auth.COOKIE_KW` 中 `secure=False` 是为本地 HTTP 调试保留，部署 HTTPS 后应改为 `True`。
+- **Cookie**：`secure` 由环境变量 `APP_COOKIE_SECURE` 控制，默认关闭以支持本地 HTTP 调试；线上 HTTPS 部署设置 `APP_COOKIE_SECURE=1`。
 
 ## 8. 博客子系统
 
@@ -167,6 +168,8 @@ slug: 可选自定义
 ### 前端能力
 
 - 浅色/深色主题切换，状态存 `localStorage`，`<head>` 内尽早执行避免闪烁。
+- 移动端（≤900px）侧栏头像卡片保留：头像居左，右侧为站名、简介、文章/标签数与 GitHub/Bilibili/知乎单色图标；主题切换收成图标并右对齐到导航行末尾。
+- 「关于」页展示邮箱图标 + 纯文本邮箱（刻意不做 `mailto:` 跳转）。
 - 文章含公式时才加载本地 MathJax，输出 SVG，跳过 `pre/code`。
 - 代码块用 Pygments 高亮，带行号与复制按钮。
 - 搜索为纯前端过滤：加载 `search-index.json` 后按标题、标签、摘要做子串匹配。
@@ -178,7 +181,7 @@ slug: 可选自定义
 
 | 模块 | 路径 | 功能 |
 | --- | --- | --- |
-| 概览 | `/app/` | 今日时长、累计时长、记录条数；年度热力图；近 30 天趋势；可切换年份与查看用户 |
+| 概览 | `/app/` | 今日时长、累计时长、记录条数；年度热力图（窄屏横向滚动）；近 30 天趋势（移动端显示最近 14 天）；可切换年份与查看用户 |
 | 提交记录 | `/app/records/new` | 选择已完成/进行中任务或自定义文本，填写时长、详情、心得、心情、重要度 |
 | 学习记录 | `/app/records` | 分页（每页 20 条）、按用户筛选、查看/编辑/删除 |
 | 任务甘特图 | `/app/tasks` | 任务增删改；自定义 DOM 甘特图，不用 ECharts |
@@ -208,7 +211,7 @@ slug: 可选自定义
 
 - 所有「今天」「昨天」「某年」都按东八区墙上时间计算。
 - `created_at` 存的是本地 ISO 文本；热力图/趋势用 `substr(created_at, 1, 10)` 取日期，避免 SQLite 把 `+08:00` 转成 UTC 后把凌晨记录算到前一天。
-- 热力图按年返回 `[日期, 小时]`；趋势固定返回最近 30 天（含今天）的连续日期序列，缺失日期补 0。
+- 热力图按年返回 `[日期, 小时]`；趋势固定返回最近 30 天（含今天）的连续日期序列，缺失日期补 0。移动端前端只截取最后 14 天展示，接口本身不变。
 
 ## 11. CLI
 
@@ -242,6 +245,7 @@ slug: 可选自定义
 | `APP_DATA_DIR` | `src/data` | 数据库、备份等运行数据 |
 | `APP_DIST_DIR` | `src/dist` | 博客构建输出 |
 | `APP_CONTENT_DIR` | `src/content` | Markdown 与旧文内容 |
+| `APP_COOKIE_SECURE` | `0` | 登录 Cookie 的 `secure` 标记，线上 HTTPS 设为 `1` |
 
 其他常量集中在 `app/config.py`：会话 7 天、记住我 180 天、15 分钟窗口内 5 次失败锁定、3 次失败触发验证码、锁定时长阶梯等。
 
