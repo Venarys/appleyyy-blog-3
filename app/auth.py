@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import secrets
 import time
 from datetime import timedelta
@@ -70,8 +71,13 @@ def verify_password(password: str, stored: str) -> bool:
 
 # ---------------------------------------------------------------- Token / Cookie
 
-COOKIE_KW = dict(httponly=True, samesite="lax", path="/", secure=False)
-# secure=False 仅用于本地 demo / 备案前 HTTP；上线配好 HTTPS 后改为 True
+COOKIE_KW = dict(
+    httponly=True,
+    samesite="lax",
+    path="/",
+    # 本地 HTTP 调试默认关闭；线上 systemd 设置 APP_COOKIE_SECURE=1
+    secure=os.environ.get("APP_COOKIE_SECURE", "0") == "1",
+)
 
 
 def _new_token() -> str:
