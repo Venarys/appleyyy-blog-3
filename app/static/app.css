@@ -140,6 +140,9 @@ table.grid tr:last-child td { border-bottom: 0; }
 .card .value small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 3px; }
 .chart { width: 100%; height: 260px; }
 .chart.tall { height: 320px; }
+.chart-scroll { width: 100%; }
+.wide-only { display: inline; }
+.narrow-only { display: none; }
 
 /* ---------------- 甘特图：按天为列的飞书式时间轴 ---------------- */
 .chart.gantt-scroll { height: auto; max-height: 62vh; padding: 0; overflow: auto; }
@@ -223,6 +226,14 @@ table.grid tr:last-child td { border-bottom: 0; }
 .site-state a:hover { color: var(--accent); }
 .site-state a + a { border-left: 1px solid var(--line); }
 .site-state .num { display: block; font-size: 18px; font-weight: 600; color: var(--text-strong); }
+.site-social { display: flex; justify-content: center; gap: 2px; margin-top: 12px; }
+.site-social a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border: 0; border-radius: var(--radius);
+  color: var(--muted);
+}
+.site-social a:hover { color: var(--accent); background: var(--card-bg-color); }
+.site-social svg { width: 18px; height: 18px; display: block; fill: currentColor; }
 .site-nav { display: flex; flex-direction: column; }
 .site-nav a {
   padding: 8px 12px; border: 0; border-radius: var(--radius);
@@ -281,6 +292,13 @@ a.tag:hover { color: var(--accent); border-color: var(--accent); }
   color: var(--blockquote-color); background: var(--card-bg-color);
 }
 .article-body hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+.about-contact {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line);
+  color: var(--text-strong); font-size: 14px;
+}
+.about-contact svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--muted); }
+.about-contact span { user-select: all; }
 /* 代码块：JS 会给每个 figure.highlight / pre 包一层 .code-wrap 用于放复制按钮。
    固定暗色主题，不随站点明暗切换。figure/pre 自身是横向滚动容器：裸 <pre><code>
    （Markdown 文章）没有 figure.highlight 的 overflow，缺了它长行会直接画出卡片
@@ -410,10 +428,34 @@ figure.highlight .comment, figure.highlight .meta { color: #8b949e; }
 @media (max-width: 900px) {
   .blog-shell { grid-template-columns: 1fr; }
   .blog-sidebar { position: static; }
-  .site-card { display: none; }
-  .site-nav { flex-direction: row; flex-wrap: wrap; gap: 2px; margin-bottom: 16px; }
-  .site-nav a { padding: 6px 10px; }
+  .site-card {
+    display: flex; align-items: center; gap: 14px;
+    text-align: left; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .site-card .avatar { flex: 0 0 56px; width: 56px; height: 56px; margin: 0; }
+  .site-card-body {
+    flex: 1; min-width: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; column-gap: 8px;
+  }
+  .site-card .site-name { grid-row: 1; grid-column: 1 / -1; font-size: 16px; }
+  .site-card .site-desc {
+    grid-row: 2; grid-column: 1 / -1;
+    margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .site-card .site-state { grid-row: 3; grid-column: 1; margin-top: 6px; padding-top: 0; border-top: 0; }
+  .site-card .site-state a { flex: 0 0 auto; font-size: 12px; }
+  .site-card .site-state .num { display: inline; margin-right: 2px; font-size: 14px; }
+  .site-card .site-state a + a { margin-left: 10px; padding-left: 10px; }
+  .site-social { grid-row: 3; grid-column: 2; justify-self: end; justify-content: flex-end; margin-top: 6px; gap: 0; }
+  .site-social a { width: 30px; height: 30px; }
+  .site-social svg { width: 16px; height: 16px; }
+  .site-nav { flex-direction: row; flex-wrap: wrap; gap: 0; margin-bottom: 16px; }
+  .site-nav a { padding: 6px 8px; }
   .site-nav .login-btn { margin-top: 0; }
+  .site-nav .theme-toggle { width: auto; margin-top: 0; margin-left: auto; padding: 6px 6px; }
+  .site-nav .theme-icon { margin-right: 0; }
+  .site-nav .theme-label { display: none; }
 }
 @media (max-width: 780px) {
   .layout { grid-template-columns: 1fr; }
@@ -431,5 +473,14 @@ figure.highlight .comment, figure.highlight .meta { color: #8b949e; }
   .post-block { padding: 20px 18px; }
   .form-grid { grid-template-columns: 1fr; }
   .chart { height: 230px; }
+  .chart-scroll {
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .chart-scroll::-webkit-scrollbar { height: 8px; }
+  .chart-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  .wide-only { display: none; }
+  .narrow-only { display: inline; }
   .card .value { font-size: 23px; }
 }

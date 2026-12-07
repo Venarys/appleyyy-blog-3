@@ -41,7 +41,24 @@
   }
   palette();
 
-  function heatmapOption(p) {
+  var HEATMAP_CELL = 11;
+  var HEATMAP_LEFT = 42;
+  var HEATMAP_RIGHT = 18;
+
+  function isMobileChart() { return window.innerWidth <= 780; }
+
+  // 日历从周一开始（dayLabel.firstDay = 1），按周计算需要多少列
+  function weeksInYear(year) {
+    var start = new Date(year, 0, 1);
+    var days = Math.round((new Date(year + 1, 0, 1) - start) / 86400000);
+    return Math.ceil(((start.getDay() + 6) % 7 + days) / 7);
+  }
+
+  function heatmapWidth(year) {
+    return weeksInYear(year) * HEATMAP_CELL + HEATMAP_LEFT + HEATMAP_RIGHT;
+  }
+
+  function heatmapOption(p, mobile) {
     var data = p.data || [];
     var max = 4;
     data.forEach(function (d) { if (d[1] > max) max = d[1]; });
@@ -55,8 +72,9 @@
         inRange: { color: LEVELS }
       },
       calendar: {
-        range: String(p.year), cellSize: ['auto', 14],
-        left: 42, right: 18, top: 26, bottom: 42,
+        range: String(p.year),
+        cellSize: mobile ? [HEATMAP_CELL, 14] : ['auto', 14],
+        left: HEATMAP_LEFT, right: HEATMAP_RIGHT, top: 26, bottom: 42,
         itemStyle: { color: CAL_BG, borderWidth: 2, borderColor: CAL_BORDER },
         splitLine: { show: false },
         yearLabel: { show: false },
@@ -67,14 +85,24 @@
     };
   }
 
-  function trendOption(p) {
+  function trendOption(p, mobile) {
+    var dates = p.dates || [];
+    var hours = p.hours || [];
+    if (mobile && dates.length > 14) {
+      dates = dates.slice(-14);
+      hours = hours.slice(-14);
+    }
+    var label = { interval: mobile ? 2 : 4, color: AXIS, hideOverlap: true };
+    if (mobile) {
+      label.formatter = function (v) { return v.slice(5); };
+    }
     return {
       tooltip: { trigger: 'axis' },
       grid: { left: 44, right: 18, top: 24, bottom: 34 },
-      xAxis: { type: 'category', data: p.dates || [], axisLabel: { interval: 4, color: AXIS } },
+      xAxis: { type: 'category', data: dates, axisLabel: label },
       yAxis: { type: 'value', name: 'h', splitLine: { lineStyle: { color: SPLIT } } },
       series: [{
-        type: 'bar', data: p.hours || [], barMaxWidth: 14,
+        type: 'bar', data: hours, barMaxWidth: mobile ? 20 : 14,
         itemStyle: { color: BAR, borderRadius: [3, 3, 0, 0] }
       }]
     };
@@ -213,24 +241,56 @@
 
   var builders = { heatmap: heatmapOption, trend: trendOption };
   var charts = [];
+
+  function applyHeatmapWidth(c) {
+    if (c.kind !== 'heatmap') return;
+    c.el.style.width = c.mobile ? heatmapWidth(c.payload.year) + 'px' : '';
+  }
+
+  function scrollHeatmapToEnd(c) {
+    if (c.kind !== 'heatmap' || !c.mobile) return;
+    setTimeout(function () {
+      var box = c.el.parentElement;
+      if (box && box.classList.contains('chart-scroll')) {
+        box.scrollLeft = box.scrollWidth - box.clientWidth;
+      }
+    }, 0);
+  }
+
   document.querySelectorAll('[data-chart]').forEach(function (el) {
     var kind = el.dataset.chart;
     var payload = {};
     try { payload = JSON.parse(el.dataset.payload || '{}'); } catch (e) { payload = {}; }
     if (kind === 'gantt') { renderGantt(el, payload); return; }
     if (!builders[kind]) return;
-    var chart = echarts.init(el);
-    chart.setOption(builders[kind](payload));
-    charts.push({ chart: chart, kind: kind, payload: payload });
+    var c = { el: el, kind: kind, payload: payload, mobile: isMobileChart() };
+    applyHeatmapWidth(c);
+    c.chart = echarts.init(el);
+    charts.push(c);
+    c.chart.setOption(builders[kind](payload, c.mobile));
+    scrollHeatmapToEnd(c);
   });
+
+  var resizeTimer = null;
   window.addEventListener('resize', function () {
-    charts.forEach(function (c) { c.chart.resize(); });
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var mobile = isMobileChart();
+      var crossed = charts.some(function (c) { return c.mobile !== mobile; });
+      charts.forEach(function (c) {
+        c.mobile = mobile;
+        applyHeatmapWidth(c);
+        if (crossed) c.chart.setOption(builders[c.kind](c.payload, mobile), true);
+        c.chart.resize();
+      });
+      if (crossed) charts.forEach(scrollHeatmapToEnd);
+    }, 150);
   });
   // 主题切换后按新配色重绘
   window.addEventListener('themechange', function () {
     palette();
     charts.forEach(function (c) {
-      c.chart.setOption(builders[c.kind](c.payload), true);
+      c.chart.setOption(builders[c.kind](c.payload, c.mobile), true);
     });
   });
 })();

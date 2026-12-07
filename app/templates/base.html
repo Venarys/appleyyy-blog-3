@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}学习平台{% endblock %} · appleyyy</title>
-<link rel="stylesheet" href="/static/app.css">
-<link rel="icon" type="image/png" sizes="32x32" href="/static/img/myicon32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/static/img/myicon16.png">
-<link rel="apple-touch-icon" href="/static/img/apple-touch-icon-next.png">
-<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/app.css?v={{ asset_ver('app.css') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/img/myicon32.png?v={{ asset_ver('myicon32.png') }}">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/img/myicon16.png?v={{ asset_ver('myicon16.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png?v={{ asset_ver('apple-touch-icon.png') }}">
+<script src="/static/theme.js?v={{ asset_ver('theme.js') }}"></script>
 <script src="/static/echarts.min.js"></script>
 </head>
 <body>
@@ -40,7 +40,7 @@
     {% block content %}{% endblock %}
   </main>
 </div>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v={{ asset_ver('app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

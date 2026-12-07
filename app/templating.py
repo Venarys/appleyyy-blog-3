@@ -10,13 +10,23 @@ import markdown
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .config import TEMPLATE_DIR
+from .config import STATIC_DIR, TEMPLATE_DIR
 
 jinja = Environment(
     loader=FileSystemLoader(str(TEMPLATE_DIR)),
     autoescape=select_autoescape(["html", "xml"]),
 )
-# 使用 Jinja2 内置 tojson（会把 < > & ' 转义，避免模板内 JSON 注入）
+
+
+def asset_ver(name: str) -> str:
+    """静态资源版本号：取文件 mtime，文件一变 URL 就变，避免浏览器用旧缓存。"""
+    try:
+        return str(int((STATIC_DIR / name).stat().st_mtime))
+    except OSError:
+        return "0"
+
+
+jinja.globals["asset_ver"] = asset_ver
 
 
 def render(name: str, status_code: int = 200, **ctx) -> HTMLResponse:
