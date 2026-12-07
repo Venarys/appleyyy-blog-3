@@ -322,7 +322,7 @@ def dashboard(request: Request, user_id: int = 0, year: int = 0,
         **auth.tctx(
             request, u, active="dash", users=users, view_user=view_user,
             year=y, years=years,
-            summary=services.summary(u["id"]),
+            summary=services.summary(view_user),
             heatmap_payload={"year": y, "data": services.heatmap(view_user, y)},
             trend_payload=services.trend(view_user),
         ),
