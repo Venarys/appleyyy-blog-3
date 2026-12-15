@@ -55,7 +55,7 @@ def _record_form_ctx(u, record: dict | None = None, error: str = "",
     completed_tasks = [t for t in all_tasks
                        if t["status"] != "done" or t["id"] in keep_completed]
     ongoing_tasks = [t for t in all_tasks
-                     if t["status"] != "done" or t["id"] in keep_ongoing]
+                     if t["status"] == "todo" or t["id"] in keep_ongoing]
     form = dict(
         action=action, editing=editing, error=error,
         completed_tasks=completed_tasks, ongoing_tasks=ongoing_tasks,

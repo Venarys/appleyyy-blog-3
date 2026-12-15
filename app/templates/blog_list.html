@@ -19,6 +19,6 @@
 {% elif posts %}
   {% for p in posts %}{% include "blog_list_item.html" %}{% endfor %}
 {% else %}
-  <p class="empty">这里还没有内容。</p>
+  <p class="empty">{{ '这里按照文章的tag进行分类。' if tag_list is defined else '这里还没有内容。' }}</p>
 {% endif %}
 {% endblock %}
