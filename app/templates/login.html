@@ -14,7 +14,6 @@
 <div class="login-wrap">
   <div class="login-card">
     <h1>私有学习平台</h1>
-    <div class="sub">登录后查看学习记录与热力图</div>
 
     {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
     {% if notice %}<div class="alert info">{{ notice }}</div>{% endif %}
@@ -42,8 +41,7 @@
     </form>
 
     <div class="foot">
-      本平台不开放注册 · <a href="/app/register">想使用？联系作者</a>
-      <br><span class="small muted">公用电脑请勿勾选「记住我」</span>
+      <a href="/app/register">注册</a>
       <br><a href="/" class="small">← 返回博客</a>
     </div>
   </div>
